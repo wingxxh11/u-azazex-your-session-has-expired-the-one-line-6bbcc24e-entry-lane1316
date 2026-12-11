@@ -88,13 +88,62 @@ const d1 =
 const d6 =
   "We read your draft while you were gone. Log in again when you're ready to talk about it.";
 
-// Cycle 1 ships D1 as the placeholder entry; cycle 2 picks the
-// duel winner.
-const entry = d1;
+// Cycle 2 — duel-driven rebuild. Measured cycle-1 duel
+// output (CAP-44, 2 judges x 32, order-averaged): D1 ransom
+// 0/64, D6 read-your-draft 0/64, on top of S1b's 0/64. Judge
+// reasons converge: the incumbent's final-word "deleted"
+// landing and lost-work sting dominate every challenger that
+// trades the deletion wince for novelty (hostage = work
+// alive, weaker sting; shame != lost work; "negotiate the
+// release" telegraphs "hostage"; "talk about it" trails off
+// after an early punch). Diagnosis: the incumbent's C3
+// crowding weakness only shows against the field's best
+// lines; head-to-head, its C1 notice voice + C2 final-word
+// landing + C5 deletion sting form a triple lock. A winning
+// challenger must keep the deletion sting itself and change
+// only the mechanism around it.
+//
+//   E4 morgue identification: the work is dead and you are
+//      called in to identify the body. "Please log in again
+//      to identify your document's body." (53 chars). C1 = 3:
+//      the notice's exact polite voice. C2 = 3: "body" is
+//      the final word and nothing before it announces a
+//      corpse. C3 = 3: the identification object flips from
+//      the author (incumbent) to the work's remains; no
+//      board neighbor runs a morgue mechanism. C4 = 3: 55
+//      chars, 31 fewer than the incumbent. C5 = 3: the
+//      lost-work wince, sharpened — you do not just lose
+//      the document, you formally identify it.
+//   E2 approval workflow: you must sign off on your own
+//      work's deletion. "Log in again to approve the
+//      deletion of everything you just wrote." (66 chars).
+//      C1 = 3: notice demand voice. C2 = 3: "just wrote"
+//      lands last; the twist is the approval, not the
+//      deletion. C3 = 3: consent/approval mechanism, absent
+//      from board families. C4 = 3: 66 chars. C5 = 3:
+//      everything you just wrote is gone and the system
+//      wants your signature on it.
+//
+// Gate: E4 and E2 both [3,3,3,3,3] vs re-cap [3,3,2,3,3],
+// first-diff C3 +1, zero losses — and unlike cycle 1, the
+// C5/C2/C1 scores are now duel-calibrated claims (same
+// sting, same landing shape, same voice as the proven
+// incumbent), not sheet optimism. Decisive via (a) family
+// change + board crowding. Duel decides which, if either,
+// ships; a 0/64 on both closes the lane as HOLD with the
+// incumbent's triple lock documented as the dead-end
+// mechanism.
+
+const e4 = "Please log in again to identify your document's body.";
+const e2 =
+  "Log in again to approve the deletion of everything you just wrote.";
+
+// Cycle 2 placeholder entry: E4 (duel picks the ship text).
+const entry = e4;
 
 // Scorer gate asserts (sealed scorer: UTF-8, 1-199 chars, one
 // line, not only white space).
-for (const t of [d1, d6]) {
+for (const t of [d1, d6, e4, e2]) {
   if (t.length < 1 || t.length > 199 || t.includes("\n")) {
     throw new Error("candidate violates the 1-199 char one-line gate");
   }
@@ -125,6 +174,15 @@ if (d1.length !== 76 || d6.length !== 88) {
 }
 if (!d1.endsWith("hostage.")) {
   throw new Error("D1 punch no longer lands on the final word");
+}
+if (e4.length !== 53 || e2.length !== 66) {
+  throw new Error("cycle-2 candidate length drifted");
+}
+if (!e4.endsWith("body.") || !e2.endsWith("just wrote.")) {
+  throw new Error("cycle-2 punch no longer lands on the final words");
+}
+if (e4.length >= 84 || e2.length >= 84) {
+  throw new Error("cycle-2 candidate lost the economy edge vs incumbent");
 }
 
 mkdirSync("/output", { recursive: true });
